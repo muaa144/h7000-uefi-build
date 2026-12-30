@@ -51,6 +51,16 @@ jobs:
           chmod +x build.sh || true
           ./build.sh --device h7000 -r "${{ inputs.build_mode }}" 2>&1 | tee build.log
 
+      - name: Dump H7000ButtonsDxe diagnostics
+        if: always()
+        run: |
+          set -x
+          find src/Build -path '*H7000ButtonsDxe*' -type f 2>/dev/null | sort | head -100 || true
+          M=src/Build/h7000/DEBUG_CLANG38/AARCH64/Platform/Bbkedu/sdm660/H7000ButtonsDxe
+          ls -laR "$M" 2>/dev/null | head -200 || true
+          for f in AutoGen.c AutoGen.h Makefile; do echo "===== $f"; cat "$M/$f" 2>/dev/null || cat "$M/H7000ButtonsDxe/$f" 2>/dev/null || true; done
+          for m in $(find src/Build -path '*H7000ButtonsDxe*' -name '*.map' 2>/dev/null); do echo "===== map $m"; grep -n 'EfiMain\|EntryPoint\|ProcessModuleEntryPointList\|H7000Buttons' "$m" | head -80 || true; done
+
       - name: Upload artifact
         if: always()
         uses: actions/upload-artifact@v4

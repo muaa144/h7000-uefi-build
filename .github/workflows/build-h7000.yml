@@ -3,8 +3,12 @@ name: build-h7000
 on:
   workflow_dispatch:
     inputs:
+      src_repo:
+        description: 'source repo (owner/name)'
+        required: false
+        default: 'jsz0402-hash/edk2-msm'
       src_ref:
-        description: 'source ref (branch/tag of jsz0402-hash/edk2-msm)'
+        description: 'source ref (branch/tag)'
         required: false
         default: 'master'
       build_mode:
@@ -33,7 +37,7 @@ jobs:
       - name: Clone source (with submodules)
         run: |
           set -x
-          git clone --depth 1 --branch "${{ inputs.src_ref }}" https://github.com/jsz0402-hash/edk2-msm.git src
+          git clone --depth 1 --branch "${{ inputs.src_ref }}" https://github.com/${{ inputs.src_repo }}.git src
           cd src
           git log --oneline -3
           git submodule update --init --force --depth 1 --recursive || git submodule update --init --recursive
